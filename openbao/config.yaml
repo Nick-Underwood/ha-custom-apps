@@ -1,0 +1,38 @@
+name: OpenBao
+version: 1.0.0-2
+slug: openbao
+description: Central secret manager (OpenBao, MPL-2.0) for the u-acres estate
+url: https://git.u-acres.com/nicholas/ha-custom-apps
+arch:
+  - aarch64
+  - amd64
+startup: services
+boot: auto
+stage: stable
+ingress: false
+panel_title: OpenBao
+panel_icon: mdi:vault
+watchdog: tcp://[HOST]:[PORT:8200]
+backup: cold
+ports:
+  8200/tcp: 8200
+ports_description:
+  8200/tcp: OpenBao API and UI
+docker_api: false
+hassio_role: default
+map:
+  data: data
+options:
+  log_level: info
+  bind_port: 8200
+  ui: true
+  default_lease_ttl: 1h
+  max_lease_ttl: 768h
+  cluster_name: u-acres
+schema:
+  log_level: list(trace|debug|info|warn|error)
+  bind_port: int(1024,65535)
+  ui: bool
+  default_lease_ttl: str
+  max_lease_ttl: str
+  cluster_name: str

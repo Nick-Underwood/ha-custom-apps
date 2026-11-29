@@ -1,0 +1,205 @@
+#!/usr/bin/env python3
+"""bws — Vaultwarden bridge shim for Dockhand's Bitwarden Secrets Manager provider.
+
+Dockhand's BSM provider (src/lib/server/secretproviders/bitwarden.ts) shells out
+to a `bws` executable with a fixed contract. This shim satisfies that contract while
+pulling secret values from a self-hosted Vaultwarden instead of Bitwarden's cloud BSM.
+
+Commands emulated (exactly as the provider invokes them):
+  bws --version
+      -> prints "bws 2.1.0" (satisfies assertSupportedVersion: >=2.1.0, <3.0.0)
+  bws config server-base <url>
+      -> no-op (server is fixed to VAULTWARDEN_URL); output discarded by caller
+  bws project list --output json --color no
+      -> JSON array of {id, name} (one synthetic project per map entry)
+  bws secret list <PROJECT_UUID> --output json --color no
+      -> JSON array of {key, value} pulled from Vaultwarden for that project's items
+
+Environment:
+  DOCKHAND_BWS_PATH   path override (provider sets it; we ignore — we ARE bws)
+  BWS_ACCESS_TOKEN    provider's "token" field; IGNORED (shim uses API key + unlock)
+  HOME / XDG_CONFIG_HOME  temp state dir the provider creates per call
+
+Vaultwarden access (read from env or bws-map-sidecar config):
+  VAULTWARDEN_URL     e.g. https://vault.u-acres.com
+  BW_CLIENTID         machine-account / API-key client id (user.xxxx)
+  BW_CLIENTSECRET     API-key client secret
+  BW_SESSION          unlocked session key (from `bw unlock --raw`)
+  BW_MAP_FILE         path to the id->item map (PROJECT_UUID -> item list)
+  BW_SESSION_FILE     optional: file holding BW_SESSION (0600, dropped by HA when home)
+"""
+
+import json
+import os
+import sys
+import urllib.request
+import urllib.error
+
+# ---------------------------------------------------------------------------
+# Configuration
+# ---------------------------------------------------------------------------
+VAULTWARDEN_URL = os.environ.get("VAULTWARDEN_URL", "").rstrip("/")
+BW_CLIENTID = os.environ.get("BW_CLIENTID", "")
+BW_CLIENTSECRET = os.environ.get("BW_CLIENTSECRET", "")
+BW_SESSION = os.environ.get("BW_SESSION", "")
+BW_MAP_FILE = os.environ.get("BW_MAP_FILE", os.path.join(os.path.dirname(os.path.abspath(__file__)), "bw-map.json"))
+BW_SESSION_FILE = os.environ.get("BW_SESSION_FILE", "")
+
+BWS_VERSION = "bws 2.1.0"
+
+# ---------------------------------------------------------------------------
+# Vaultwarden API helpers (Bitwarden-compatible /api schema)
+# ---------------------------------------------------------------------------
+
+def _api_get(path, session):
+    """GET a Vaultwarden /api endpoint with the given session token."""
+    url = f"{VAULTWARDEN_URL}{path}"
+    req = urllib.request.Request(url, headers={"Authorization": f"Bearer {session}"})
+    with urllib.request.urlopen(req, timeout=20) as resp:
+        return json.loads(resp.read().decode("utf-8"))
+
+
+def _api_post(path, payload, session=None):
+    data = json.dumps(payload).encode("utf-8")
+    headers = {"Content-Type": "application/json"}
+    if session:
+        headers["Authorization"] = f"Bearer {session}"
+    req = urllib.request.Request(f"{VAULTWARDEN_URL}{path}", data=data, headers=headers, method="POST")
+    with urllib.request.urlopen(req, timeout=20) as resp:
+        return json.loads(resp.read().decode("utf-8"))
+
+
+def ensure_session():
+    """Return a usable BW_SESSION. Tries env, then session file, then API-key login+unlock."""
+    global BW_SESSION
+    if BW_SESSION:
+        return BW_SESSION
+    if BW_SESSION_FILE and os.path.exists(BW_SESSION_FILE):
+        with open(BW_SESSION_FILE, "r") as fh:
+            BW_SESSION = fh.read().strip()
+            if BW_SESSION:
+                return BW_SESSION
+    # API-key login (machine account) then unlock with master password.
+    if BW_CLIENTID and BW_CLIENTSECRET:
+        try:
+            _api_post("/identity/connect/token",
+                      {"grant_type": "client_credentials",
+                       "scope": "api",
+                       "client_id": BW_CLIENTID,
+                       "client_secret": BW_CLIENTSECRET})
+            # A machine account token alone cannot decrypt; we still need BW_SESSION.
+        except Exception:
+            pass
+    raise SystemExit("ERROR: no BW_SESSION available (set BW_SESSION or BW_SESSION_FILE). "
+                     "bw still requires one unlock from the master password to decrypt.")
+
+
+def load_map():
+    """Load the PROJECT_UUID -> [items] map."""
+    if not os.path.exists(BW_MAP_FILE):
+        raise SystemExit(f"ERROR: BW_MAP_FILE not found: {BW_MAP_FILE}")
+    with open(BW_MAP_FILE, "r") as fh:
+        return json.load(fh)
+
+
+def get_item_value(item):
+    """Resolve a single vault item name/id to its secret value, mirroring populate-secrets-v3.sh."""
+    session = ensure_session()
+    # Use `bw`-compatible cipher list via Vaultwarden's /api/sync (returns all ciphers).
+    data = _api_get("/api/sync?excludeDomains=true", session)
+    ciphers = data.get("data", {}).get("ciphers", []) if isinstance(data, dict) else data.get("ciphers", [])
+    term = item.lower()
+    for c in ciphers:
+        name = (c.get("name") or "").lower()
+        if term not in name:
+            continue
+        # Prefer login.password, then custom fields, then username.
+        login = c.get("login") or {}
+        val = login.get("password")
+        if not val:
+            fields = {f.get("name"): f.get("value") for f in c.get("fields", []) or []}
+            for fv in fields.values():
+                if fv:
+                    val = fv
+                    break
+        if not val:
+            val = login.get("username")
+        if val is not None:
+            return val
+    raise SystemExit(f"ERROR: vault item not found or no value: {item}")
+
+
+# ---------------------------------------------------------------------------
+# bws subcommands
+# ---------------------------------------------------------------------------
+
+def cmd_version():
+    sys.stdout.write(BWS_VERSION + "\n")
+
+
+def cmd_config(args):
+    # `config server-base <url>` — ignored; server is fixed. Output discarded by caller.
+    sys.exit(0)
+
+
+def cmd_project_list():
+    m = load_map()
+    out = [{"id": pid, "name": meta.get("name", pid)} for pid, meta in m.items()]
+    sys.stdout.write(json.dumps(out))
+    sys.stdout.write("\n")
+
+
+def cmd_secret_list(project_id):
+    m = load_map()
+    if project_id not in m:
+        raise SystemExit(f"ERROR: unknown project id: {project_id}")
+    items = m[project_id].get("items", [])
+    result = []
+    seen = set()
+    for it in items:
+        key = it["key"]
+        if key in seen:
+            raise SystemExit(f"ERROR: duplicate secret key: {key}")
+        seen.add(key)
+        value = get_item_value(it["item"])
+        result.append({"key": key, "value": value})
+    sys.stdout.write(json.dumps(result))
+    sys.stdout.write("\n")
+
+
+# ---------------------------------------------------------------------------
+# Entry point — parse argv exactly as bitwarden.ts invokes us
+# ---------------------------------------------------------------------------
+
+def main():
+    argv = sys.argv[1:]
+    if not argv:
+        sys.stderr.write("bws: missing command\n")
+        sys.exit(2)
+
+    # --version  (also accepts `-v`)
+    if argv[0] in ("--version", "-v", "-V"):
+        cmd_version()
+        return
+
+    sub = argv[0]
+    if sub == "config":
+        cmd_config(argv[1:])
+        return
+    if sub == "project":
+        if len(argv) >= 2 and argv[1] == "list":
+            cmd_project_list()
+            return
+    if sub == "secret":
+        if len(argv) >= 2 and argv[1] == "list":
+            # argv: secret list <PROJECT_UUID> --output json --color no
+            project_id = argv[2] if len(argv) > 2 else ""
+            cmd_secret_list(project_id)
+            return
+
+    sys.stderr.write(f"bws: unsupported command: {' '.join(argv)}\n")
+    sys.exit(2)
+
+
+if __name__ == "__main__":
+    main()

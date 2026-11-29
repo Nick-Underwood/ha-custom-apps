@@ -1,0 +1,16 @@
+{
+  "00000000-0000-4000-8000-000000000001": {
+    "name": "karakeep-prod",
+    "items": [
+      {"key": "MEILI_MASTER_KEY", "item": "karakeep meili master key"},
+      {"key": "NEXTAUTH_SECRET", "item": "karakeep nextauth secret"}
+    ]
+  },
+  "00000000-0000-4000-8000-000000000002": {
+    "name": "netbox-prod",
+    "items": [
+      {"key": "NETBOX_DB_PASSWORD", "item": "netbox db password"},
+      {"key": "NETBOX_SECRET_KEY", "item": "netbox secret key"}
+    ]
+  }
+}

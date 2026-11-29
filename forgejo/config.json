@@ -1,0 +1,44 @@
+{
+  "name": "Forgejo",
+  "version": "1.0.10",
+  "slug": "forgejo",
+  "description": "Self-hosted lightweight software forge with internal PostgreSQL",
+  "url": "https://git.u-acres.com/nicholas/ha-custom-apps",
+  "arch": [
+    "aarch64",
+    "amd64"
+  ],
+  "map": [
+    {
+      "type": "app_config",
+      "read_only": false,
+      "path": "/share"
+    },
+    "ssl:ro"
+  ],
+  "init": false,
+  "panel_icon": "mdi:git",
+  "panel_title": "Forgejo",
+  "options": {
+    "domain": "",
+    "ssh_port": 2222,
+    "ssl": false,
+    "certfile": "/ssl/fullchain.crt",
+    "keyfile": "/ssl/privkey.pem"
+  },
+  "schema": {
+    "domain": "str",
+    "ssh_port": "int",
+    "ssl": "bool",
+    "certfile": "str",
+    "keyfile": "str"
+  },
+  "ports": {
+    "3002/tcp": 3002,
+    "22/tcp": 2222
+  },
+  "ports_description": {
+    "3002/tcp": "Web interface",
+    "22/tcp": "SSH for git operations"
+  }
+}

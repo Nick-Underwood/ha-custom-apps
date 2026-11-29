@@ -1,0 +1,36 @@
+configuration:
+  log_level:
+    name: Log level
+    description: Controls how much HomeBox writes to the log.
+  log_format:
+    name: Log format
+    description: Use text for local debugging or json for structured logs.
+  max_upload_size:
+    name: Max upload size
+    description: Maximum file upload size in MB.
+  allow_local_login:
+    name: Allow local login
+    description: Keep username and password login available when external auth is enabled.
+  allow_registration:
+    name: Allow registration
+    description: Allow users to create their own accounts.
+  allow_analytics:
+    name: Allow analytics
+    description: Send upstream anonymous analytics.
+  github_release_check:
+    name: Check upstream releases
+    description: Let HomeBox check for upstream release updates.
+  trust_proxy:
+    name: Trust proxy headers
+    description: Use X-Forwarded headers when HomeBox is behind a reverse proxy.
+  auth_api_key_pepper:
+    name: API key pepper
+    description: Optional stable secret for HomeBox API key hashing. Leave blank to auto-generate on first start.
+  hostname:
+    name: External hostname
+    description: Optional hostname override for generated links and redirects.
+  web_host:
+    name: Bind address
+    description: Optional bind address override. Leave blank for the default.
+network:
+  7745/TCP: HomeBox web interface

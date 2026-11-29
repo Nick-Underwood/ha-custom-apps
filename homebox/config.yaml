@@ -1,0 +1,75 @@
+name: HomeBox
+version: 0.27.1-1
+slug: homebox
+description: HomeBox packaged as a small Home Assistant app.
+url: https://git.u-acres.com/nicholas/ha-custom-apps
+arch:
+  - aarch64
+  - amd64
+startup: application
+boot: auto
+stage: stable
+ingress: true
+ingress_port: 7745
+panel_title: HomeBox
+panel_icon: mdi:archive-outline
+watchdog: http://[HOST]:[PORT:7745]/api/v1/status
+backup: hot
+ports:
+  7745/tcp: 7745
+ports_description:
+  7745/tcp: HomeBox web interface
+options:
+  log_level: info
+  log_format: text
+  max_upload_size: 10
+  allow_local_login: true
+  allow_registration: true
+  allow_analytics: false
+  github_release_check: true
+  trust_proxy: true
+  auth_api_key_pepper: ""
+  hostname: ""
+  web_host: ""
+  oidc_enabled: false
+  oidc_issuer_url: ""
+  oidc_client_id: ""
+  oidc_client_secret: ""
+  oidc_scope: "openid profile email groups"
+  oidc_allowed_groups: ""
+  oidc_group_claim: groups
+  oidc_email_claim: email
+  oidc_name_claim: name
+  oidc_email_verified_claim: email_verified
+  oidc_button_text: "Sign in with Authentik"
+  oidc_state_expiry: 10m
+  oidc_request_timeout: 30s
+  oidc_auto_redirect: false
+  oidc_verify_email: false
+schema:
+  log_level: list(trace|debug|info|warn|error|fatal|panic)
+  log_format: list(text|json)
+  max_upload_size: int(1,100)
+  allow_local_login: bool
+  allow_registration: bool
+  allow_analytics: bool
+  github_release_check: bool
+  trust_proxy: bool
+  auth_api_key_pepper: password?
+  hostname: str?
+  web_host: str?
+  oidc_enabled: bool
+  oidc_issuer_url: str?
+  oidc_client_id: str?
+  oidc_client_secret: password?
+  oidc_scope: str?
+  oidc_allowed_groups: str?
+  oidc_group_claim: str?
+  oidc_email_claim: str?
+  oidc_name_claim: str?
+  oidc_email_verified_claim: str?
+  oidc_button_text: str?
+  oidc_state_expiry: str?
+  oidc_request_timeout: str?
+  oidc_auto_redirect: bool
+  oidc_verify_email: bool

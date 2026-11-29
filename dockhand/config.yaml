@@ -1,0 +1,78 @@
+name: Dockhand
+version: 1.0.43
+slug: dockhand
+description: Modern Docker management UI — tracks latest upstream Dockhand
+url: https://git.u-acres.com/nicholas/ha-custom-apps
+arch:
+  - aarch64
+  - amd64
+startup: application
+boot: auto
+stage: stable
+ingress: true
+ingress_port: 3000
+panel_title: Dockhand
+panel_icon: mdi:docker
+watchdog: http://[HOST]:[PORT:3000]/health
+backup: cold
+ports:
+  3000/tcp: 3000
+ports_description:
+  3000/tcp: Dockhand web interface
+docker_api: true
+devices:
+  - /var/run/docker.sock
+hassio_role: admin
+map:
+  data: data
+options:
+  data_dir: /data
+  auto_prune: false
+  auto_prune_keep_days: 7
+  auth_enabled: true
+  encryption_key: ""
+  docker_host: ""
+  tz: ""
+  compose_timeout: 600
+  skip_df_collection: false
+  cookie_secure: false
+  database_url: ""
+  # Vaultwarden (Bitwarden Secrets Manager) connector — see dockhand/bw-shim/INSTALL.md
+  bws_path: ""
+  vaultwarden_url: ""
+  bw_clientid: ""
+  bw_clientsecret: ""
+  bw_map_file: /data/bw-map.json
+  bw_session_file: /data/bw_session.txt
+schema:
+  data_dir: str
+  auto_prune: bool
+  auto_prune_keep_days: int(1,90)?
+  auth_enabled: bool
+  encryption_key: str?
+  docker_host: str?
+  tz: str?
+  compose_timeout: int(60,3600)?
+  skip_df_collection: bool?
+  cookie_secure: bool?
+  database_url: str?
+  bws_path: str?
+  vaultwarden_url: str?
+  bw_clientid: str?
+  bw_clientsecret: str?
+  bw_map_file: str?
+  bw_session_file: str?
+ingress_port: 3000
+ingress_stream: true
+traefik:
+  - dockhand@docker
+labels:
+  traefik.enable: "true"
+  traefik.docker.network: "hassio"
+  traefik.http.routers.dockhand.entrypoints: "websecure"
+  traefik.http.routers.dockhand.rule: "Host(`dockhand.u-acres.com`)"
+  traefik.http.routers.dockhand.tls.certresolver: "le"
+  traefik.http.routers.dockhand.tls.domains[0].main: "dockhand.u-acres.com"
+  traefik.http.routers.dockhand.service: "dockhand"
+  traefik.http.services.dockhand.loadbalancer.server.port: "3000"
+  traefik.http.services.dockhand.loadbalancer.passhostheader: "true"

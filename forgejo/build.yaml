@@ -1,0 +1,7 @@
+build_from:
+  amd64: docker.io/library/alpine:3.24
+  aarch64: docker.io/library/alpine:3.24
+labels:
+  org.opencontainers.image.title: Forgejo Home Assistant Add-on
+  org.opencontainers.image.description: Forgejo with internal PostgreSQL
+  org.opencontainers.image.source: https://git.u-acres.com/nicholas/ha-custom-apps
