@@ -10,8 +10,6 @@ These are apps I package for Home Assistant OS. Here's what's in this repo today
 | [HomeBox](homebox/) | `0.27.1-1` |
 | [OpenBao](openbao/) | `1.0.0-2` |
 
-These are the versions in this repo, not the latest builds. Homelable isn't available from this repo yet.
-
 ## Install
 
 In Home Assistant, go to **Settings → Apps → App store → ⋮ → Repositories** and add:
