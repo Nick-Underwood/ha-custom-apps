@@ -56,7 +56,7 @@ Add these to the Dockhand add-on **Configuration** (Options):
 
 ```yaml
 bws_path: /data/bws
-vaultwarden_url: "https://vault.u-acres.com"
+vaultwarden_url: "https://vault.example.com"
 bw_clientid: "user.xxxx"          # from Bitwarden Web UI -> Account Settings -> API Key
 bw_clientsecret: "xxxxxxxxxxxx"
 bw_map_file: /data/bw-map.json
@@ -79,8 +79,8 @@ but cannot decrypt on its own — `bw` still needs a `BW_SESSION`.
 session into `/data/bw_session.txt` (mode `0600`):
 
 ```sh
-# on a machine with the bw CLI + network to vault.u-acres.com
-export BW_SERVER="https://vault.u-acres.com"
+# on a machine with the bw CLI + network to vault.example.com
+export BW_SERVER="https://vault.example.com"
 BW_SESSION="$(bw unlock --raw)"      # prompts for master password
 # copy BW_SESSION into the add-on's /data/bw_session.txt (0600)
 ```
@@ -115,7 +115,7 @@ invent — Dockhand's selector). `items[].item` is the Vaultwarden item name
 
 In Dockhand UI → Settings → Secrets → Add provider: **Bitwarden Secrets
 Manager**, token = any string (shim ignores it), Server URL =
-`https://vault.u-acres.com`, Test connection. Then bind your stack (e.g.
+`https://vault.example.com`, Test connection. Then bind your stack (e.g.
 karakeep) to that provider; the compose's `${MEILI_MASTER_KEY}` /
 `${NEXTAUTH_SECRET}` resolve from Vaultwarden at deploy.
 

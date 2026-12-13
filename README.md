@@ -4,11 +4,11 @@ These are apps I package for Home Assistant OS. Here's what's in this repo today
 
 | App | Version |
 | --- | --- |
-| [Authentik](authentik/) | `2026.8.7-3` |
-| [Dockhand](dockhand/) | `1.0.43` |
-| [Forgejo](forgejo/) | `1.0.10` |
-| [HomeBox](homebox/) | `0.27.1-1` |
-| [OpenBao](openbao/) | `1.0.0-2` |
+| [Authentik](authentik/DOCS.md) | `2026.8.7-3` |
+| [Dockhand](dockhand/DOCS.md) | `1.0.43` |
+| [Forgejo](forgejo/DOCS.md) | `1.0.10` |
+| [HomeBox](homebox/DOCS.md) | `0.27.1-1` |
+| [OpenBao](openbao/DOCS.md) | `1.0.0-2` |
 
 ## Install
 

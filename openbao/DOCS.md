@@ -9,19 +9,19 @@ This add-on runs on the HAOS control-plane host (.50) on purpose: the Docker hos
 HA ingress is disabled: OpenBao redirects `/` to the absolute path `/ui/`, which escapes HA's `/app/<slug>` proxy and reloads the HA UI. Use the dedicated hostname instead:
 
 ```
-https://openbao.u-acres.com/ui/
+https://openbao.example.com/ui/
 ```
 
 That hostname is an OPNsense Unbound override to 192.168.19.50 with a Traefik host rule to port 8200, the same pattern as Dockhand and HomeBox.
 
 ## Authentik OIDC
 
-Auth mount: `oidc`. Role: `authentik`. Policy: `authentik-users` (secret management only, no root/sys config). Discovery URL: `https://authentik.u-acres.com/application/o/openbao/`. Client ID: `openbao`. Client secret is stored only in OpenBao's encrypted config, never in this repo.
+Auth mount: `oidc`. Role: `authentik`. Policy: `authentik-users` (secret management only, no root/sys config). Discovery URL: `https://authentik.example.com/application/o/openbao/`. Client ID: `openbao`. Client secret is stored only in OpenBao's encrypted config, never in this repo.
 
 Allowed redirect URIs:
 
-- `https://openbao.u-acres.com/ui/vault/auth/oidc/oidc/callback` (UI)
-- `https://openbao.u-acres.com/v1/auth/oidc/oidc/callback` (CLI direct)
+- `https://openbao.example.com/ui/vault/auth/oidc/oidc/callback` (UI)
+- `https://openbao.example.com/v1/auth/oidc/oidc/callback` (CLI direct)
 
 In the UI choose OIDC, enter role `authentik` and sign in through Authentik. No credentials belong in add-on options.
 

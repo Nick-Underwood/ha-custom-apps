@@ -18,12 +18,12 @@
 ## 2026.8.4
 
 - Update authentik to 2026.8.4 (automated).
-- Release notes: https://docs.goauthentik.io/docs/releases/2026.8#fixed-in-202684
+- Release notes: https://docs.goauthentik.io/releases/2026.8#fixed-in-202684
 
 ## 2026.8.3
 
 - Update authentik to 2026.8.3 (automated).
-- Release notes: https://docs.goauthentik.io/docs/releases/2026.8#fixed-in-202683
+- Release notes: https://docs.goauthentik.io/releases/2026.8#fixed-in-202683
 
 ## 2026.8.2
 
@@ -43,12 +43,12 @@
 ## 2026.5.6
 
 - Update authentik to 2026.5.6 (automated).
-- Release notes: https://docs.goauthentik.io/docs/releases/2026.5#fixed-in-202656
+- Release notes: https://docs.goauthentik.io/releases/2026.5#fixed-in-202656
 
 ## 2026.5.5
 
 - Update authentik to 2026.5.5 (automated).
-- Release notes: https://docs.goauthentik.io/docs/releases/2026.5#fixed-in-202655
+- Release notes: https://docs.goauthentik.io/releases/2026.5#fixed-in-202655
 
 ## 2026.5.4.5
 

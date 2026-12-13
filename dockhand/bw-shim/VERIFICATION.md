@@ -1,7 +1,7 @@
 # Verification — bws shim contract test
 
 The shim was verified against a **mock Vaultwarden** (`fake_vaultwarden.py`) that
-returns the exact secret values the live `vault.u-acres.com` test produced
+returns the exact secret values the live `vault.example.com` test produced
 (`MEILI_MASTER_KEY`, `NEXTAUTH_SECRET`). The mock emulates the two endpoints the
 shim calls: `GET /api/sync` and `POST /identity/connect/token`.
 
@@ -16,7 +16,7 @@ bws 2.1.0
 exit=0
 
 ===== 2) config server-base <url> (output discarded) =====
-$ bws config server-base https://vault.u-acres.com
+$ bws config server-base https://vault.example.com
 exit=0
 
 ===== 3) project list --output json --color no (testConnection) =====
@@ -42,7 +42,7 @@ All four outputs match the JSON shapes `bitwarden.ts` parses:
 
 ## What is NOT verified from this environment
 
-The **live** `vault.u-acres.com` decrypt path requires a genuine `BW_SESSION`
+The **live** `vault.example.com` decrypt path requires a genuine `BW_SESSION`
 (unlock with master password). No `bw` CLI, no API-key creds, and no HAOS
 SSH/Samba are reachable from here, so the end-to-end decrypt against the real
 vault was **not** re-run in this session. The shim's decryption code mirrors
@@ -52,7 +52,7 @@ described in `INSTALL.md`.
 
 Re-run the live check on HAOS (or any host with `bw` + network to the vault):
 ```sh
-export VAULTWARDEN_URL="https://vault.u-acres.com"
+export VAULTWARDEN_URL="https://vault.example.com"
 export BW_SESSION="$(bw unlock --raw)"   # or point BW_SESSION_FILE at the dropped file
 export BW_MAP_FILE=/data/bw-map.json
 python3 bws secret list <PROJECT_UUID> --output json --color no

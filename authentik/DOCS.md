@@ -134,7 +134,7 @@ Notes for external mode:
 | `footer_links` | List of `name`/`href` pairs shown on login pages. |
 | `web_workers` / `web_threads` | Gunicorn sizing; `0` = authentik default. Lower `web_workers` to `1` on small SBCs. |
 | `email_*` | SMTP settings so authentik can send recovery/verification emails. Enable with `email_enabled: true`. |
-| `env_vars` | Name/value pairs for any other [authentik setting](https://docs.goauthentik.io/docs/install-config/configuration/) (names must start with `AUTHENTIK_`). |
+| `env_vars` | Name/value pairs for any other [authentik setting](https://docs.goauthentik.io/install-config/configuration/) (names must start with `AUTHENTIK_`). |
 
 Two escape hatches cover the rest of authentik's configuration surface:
 `env_vars` in the options UI, and the `authentik.env` file in the addon_config
@@ -149,7 +149,7 @@ everything else can.
 The add-on serves plain HTTP on port 9000, which is exactly what `cloudflared`
 wants as an origin.
 
-1. In [Cloudflare Zero Trust](https://one.dash.cloudflare.com) →
+1. In [Cloudflare Zero Trust](https://developers.cloudflare.com/cloudflare-one/) →
    **Networks → Tunnels**, open your tunnel and add a **Public Hostname**:
    - Subdomain: `auth` (→ `auth.example.com`)
    - Service: `http://<your-ha-ip>:9000`
