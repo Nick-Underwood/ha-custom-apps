@@ -1,7 +1,7 @@
-# Home Assistant Addon: Forgejo
+# Forgejo for Home Assistant
 
-- Run a self-hosted **Forgejo** instance within Home Assistant.
-- Forgejo is a lightweight, community-managed Git forge (Gitea fork) for hosting repositories, issues, pull requests, and more.
+- Run Forgejo on Home Assistant OS.
+- Host Git repos, issues, and pull requests.
 - Supports SSH git access.
 
 ![Supports aarch64 Architecture][aarch64-shield]

@@ -1,12 +1,12 @@
-# Dockhand for Home Assistant — Documentation
+# Dockhand for Home Assistant
 
-## First-time Setup
+## Set it up
 
 1. After installing, go to **Settings → Add-ons → Dockhand**
 2. Disable **Protection Mode** if enabled
 3. Click **Start**
 4. Enable **Show in sidebar** in the add-on settings
-5. Open Dockhand from the sidebar
+5. Open Dockhand from the sidebar.
 
 ## Configuration Options
 
